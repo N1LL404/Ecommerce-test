@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+model User {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  password    String
+  role        Role     @default(CUSTOMER)
+  language    String   @default("en")
+  theme       String   @default("light")
+  orders      Order[]
+  createdAt   DateTime @default(now())
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  nameEn      String
+  nameBn      String
+  descEn      String
+  descBn      String
+  price       Decimal  @db.Decimal(10,2)
+  stock       Int
+  categoryId  String?
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  total       Decimal     @db.Decimal(10,2)
+  status      String
+  paymentRef  String
+  createdAt   DateTime    @default(now())
+}
+
+model LandingPage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  status      String
+  sections    Json
+  seo         Json
+  pixelId     String?
+  createdAt   DateTime @default(now())
+}
